@@ -8,6 +8,9 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: ja\nLanguage: ja\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=(0);\n"
 
+msgid "AI"
+msgstr "AI"
+
 msgid "Actions"
 msgstr "アクション(A)"
 
@@ -38,14 +41,29 @@ msgstr "カレンダー"
 msgid "Clear Glass"
 msgstr "透明ガラス"
 
+msgid "Clipboard"
+msgstr "クリップボード"
+
 msgid "Configure Dock…"
 msgstr "設定 Dock…"
+
+msgid "Developer"
+msgstr "開発者"
+
+msgid "Dictation"
+msgstr "音声入力"
 
 msgid "Display & Monitors"
 msgstr "画面とモニター"
 
+msgid "Extensions"
+msgstr "拡張機能"
+
 msgid "Files"
 msgstr "ファイル"
+
+msgid "Fonts"
+msgstr "フォント"
 
 msgid "Frosted Glass"
 msgstr "すりガラス"
@@ -59,11 +77,17 @@ msgstr "スクリーンをロック"
 msgid "Mail"
 msgstr "郵便"
 
+msgid "Media"
+msgstr "メディア"
+
 msgid "Music"
 msgstr "音楽"
 
 msgid "Mute / Unmute Audio"
 msgstr "ミュートの切り替え"
+
+msgid "Native (KDE / Baloo)"
+msgstr "ネイティブ (KDE / Baloo)"
 
 msgid "Normal Glass"
 msgstr "標準ガラス"
@@ -101,11 +125,17 @@ msgstr "セッション"
 msgid "Set up a local model in AI Assistance settings."
 msgstr "AI アシスタントの設定でローカルモデルを設定してください。"
 
+msgid "Shortcuts"
+msgstr "ショートカット"
+
 msgid "Shut Down"
 msgstr "シャットダウン"
 
 msgid "Sleep / Suspend"
 msgstr "サスペンド"
+
+msgid "Snippets"
+msgstr "スニペット"
 
 msgid "Suggestions"
 msgstr "提案"
@@ -139,3 +169,6 @@ msgstr "ウェブ"
 
 msgid "Wi-Fi & Network"
 msgstr "Wi-Fi とネットワーク"
+
+msgid "Windows"
+msgstr "ウィンドウ"

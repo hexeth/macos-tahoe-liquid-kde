@@ -2023,5 +2023,15 @@
   "%1 remaining": "متبقٍ %1",
   "Not charging": "لا تشحن",
   "Not charging · %1": "لا تشحن · %1",
-  "Energy Information…": "معلومات الطاقة…"
+  "Energy Information…": "معلومات الطاقة…",
+  "Search backend": "محرك البحث",
+  "Native (KDE / Baloo)": "أصلي (KDE / Baloo)",
+  "Automatic uses Vicinae when running and falls back to KDE / Baloo.": "يستخدم الخيار التلقائي Vicinae أثناء تشغيله ويعود إلى KDE / Baloo عند عدم توفره.",
+  "AI": "الذكاء الاصطناعي",
+  "Developer": "المطور",
+  "Dictation": "الإملاء",
+  "Extensions": "الإضافات",
+  "Media": "الوسائط",
+  "Shortcuts": "الاختصارات",
+  "Snippets": "المقتطفات"
 }

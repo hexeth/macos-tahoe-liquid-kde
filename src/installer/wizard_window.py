@@ -2509,7 +2509,7 @@ class InstallerWindow(OpaqueSurface):
             terms = (title, *(PANEL_LABELS[panel] for panel in panels))
             terms += tuple(CONTROLS[key][0] for key, parent in MERGED.items() if parent == page)
             if page == "spotlight":
-                terms += ("Search or Ask", "Always show smart Spotlight", "Always show Spotlight search", "Spotlight and launcher scale")
+                terms += ("Search or Ask", "Always show smart Spotlight", "Always show Spotlight search", "Spotlight and launcher scale", "Search backend", "Vicinae")
             elif page == "siri":
                 terms += ("Ollama", "llama.cpp", "Server address", "Local model")
             elif page == "restoration":
@@ -5177,6 +5177,53 @@ class InstallerWindow(OpaqueSurface):
         return self.live_preference_switch("always_show_spotlight", label, smart_search_enabled,
                                            save_smart_search, "Could not save the Spotlight search preference.")
 
+    def spotlight_backend_caption(self, value):
+        if value == "vicinae":
+            return "Vicinae"
+        if value == "native":
+            return self.t("Native (KDE / Baloo)")
+        return self.t("Automatic")
+
+    def spotlight_backend_selector(self):
+        from installer_choices import ENUMS, save_spotlight_backend, spotlight_backend
+        row = QHBoxLayout()
+        label = self.label("Search backend")
+        combo = GlassComboBox()
+        combo.setObjectName("spotlight-backend")
+        if self.settings_mode:
+            combo.setFixedWidth(PREFERENCE_SELECTOR_WIDTH)
+        combo.setFont(relative_font(self, .76 if self.settings_mode else .86))
+        combo.setAccessibleName(label.text())
+        hint_text = self.t("Automatic uses Vicinae when running and falls back to KDE / Baloo.")
+        combo.setToolTip(hint_text)
+        combo.setAccessibleDescription(hint_text)
+        label.setBuddy(combo)
+        for value in ENUMS["spotlight_backend"]:
+            combo.addItem(self.spotlight_backend_caption(value), value)
+        current = spotlight_backend() if self.settings_mode else self.choices["spotlight_backend"]
+        combo.setCurrentIndex(combo.findData(current))
+
+        def change_backend():
+            value = combo.currentData()
+            if self.settings_mode:
+                if not save_spotlight_backend(value):
+                    combo.setCurrentIndex(combo.findData(spotlight_backend()))
+                    QMessageBox.warning(self, self.t("Spotlight"),
+                                        self.t("Could not save the Spotlight search preference."))
+                    return
+                if self.settings_baseline is not None:
+                    self.settings_baseline["spotlight_backend"] = value
+            self.update_choice("spotlight_backend", value)
+
+        combo.activated.connect(change_backend)
+        row.addWidget(label, 1)
+        row.addWidget(combo)
+        self.body.addLayout(row)
+        hint = self.label("Automatic uses Vicinae when running and falls back to KDE / Baloo.")
+        hint.setObjectName("detail")
+        hint.setWordWrap(True)
+        self.body.addWidget(hint)
+
     def scale_caption(self, value):
         return self.t("Automatic") if value == "auto" else value + "×"
 
@@ -5232,6 +5279,7 @@ class InstallerWindow(OpaqueSurface):
 
     def page_launcher(self):
         self.scale_selector("launcher_scale", "Spotlight and launcher scale")
+        self.spotlight_backend_selector()
         title = "Siri AI"
         toggle = self.spotlight_switch(title)
         hint = self.label("Show Siri AI in the menu bar.")
@@ -5780,7 +5828,7 @@ class InstallerWindow(OpaqueSurface):
             ("color", "Color", value("color"), "icons"),
             ("wallpaper", "Background", value("wallpaper"), "wallpaper"),
             ("desktop_widgets", "Desktop widgets", enabled("desktop_widgets"), "desktop_widgets"),
-            ("launcher_scale", "Spotlight and launcher scale", self.scale_caption(c["launcher_scale"]), "launcher"),
+            ("launcher_scale", "Spotlight and launcher scale", self.scale_caption(c["launcher_scale"]) + " · " + self.spotlight_backend_caption(c["spotlight_backend"]), "launcher"),
             ("dock_scale", "Dock scale", self.scale_caption(c["dock_scale"]), "layout"),
             ("launcher", "Siri AI", enabled("always_show_spotlight"), "launcher"),
             ("liquid_menu_settings", "Apple menu", self.t("Themed settings" if c["liquid_menu_settings"]

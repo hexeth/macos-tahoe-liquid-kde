@@ -2023,5 +2023,15 @@
   "%1 remaining": "%1 kaldı",
   "Not charging": "Şarj olmuyor",
   "Not charging · %1": "Şarj olmuyor · %1",
-  "Energy Information…": "Enerji Bilgisi…"
+  "Energy Information…": "Enerji Bilgisi…",
+  "Search backend": "Arama arka ucu",
+  "Native (KDE / Baloo)": "Yerel (KDE / Baloo)",
+  "Automatic uses Vicinae when running and falls back to KDE / Baloo.": "Otomatik, Vicinae çalışıyorsa onu kullanır; aksi halde KDE / Baloo'ya geçer.",
+  "AI": "Yapay Zekâ",
+  "Developer": "Geliştirici",
+  "Dictation": "Dikte",
+  "Extensions": "Uzantılar",
+  "Media": "Medya",
+  "Shortcuts": "Kısayollar",
+  "Snippets": "Parçacıklar"
 }

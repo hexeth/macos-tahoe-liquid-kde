@@ -2023,5 +2023,15 @@
   "%1 remaining": "%1 rimanenti",
   "Not charging": "Non in carica",
   "Not charging · %1": "Non in carica · %1",
-  "Energy Information…": "Informazioni sull’energia…"
+  "Energy Information…": "Informazioni sull’energia…",
+  "Search backend": "Motore di ricerca",
+  "Native (KDE / Baloo)": "Nativo (KDE / Baloo)",
+  "Automatic uses Vicinae when running and falls back to KDE / Baloo.": "Automatico usa Vicinae quando è attivo e ripiega su KDE / Baloo altrimenti.",
+  "AI": "IA",
+  "Developer": "Sviluppatore",
+  "Dictation": "Dettatura",
+  "Extensions": "Estensioni",
+  "Media": "Contenuti multimediali",
+  "Shortcuts": "Scorciatoie",
+  "Snippets": "Frammenti"
 }

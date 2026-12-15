@@ -50,6 +50,110 @@ def test_spotlight_ai_default_and_override(monkeypatch, edition, default):
         assert search["SmartSearchEnabled"] == str(enabled).lower()
 
 
+def test_spotlight_backend_default_override_and_validation(monkeypatch):
+    search = {}
+    monkeypatch.setattr(choices, "_appearance_kconfig", lambda name: {"Search": search})
+    assert choices.spotlight_backend() == "auto"
+    assert choices.save_spotlight_backend("auto") and "Backend" not in search
+    assert not choices.save_spotlight_backend("unknown")
+
+    import utils
+    def fake_kw_write(*args):
+        search[args[args.index("--key") + 1]] = args[-1]
+        return True
+
+    monkeypatch.setattr(utils, "kw_write", fake_kw_write)
+    for backend in ("vicinae", "native", "auto"):
+        assert choices.save_spotlight_backend(backend)
+        assert choices.spotlight_backend() == backend
+        assert choices.validate({"spotlight_backend": backend})["spotlight_backend"] == backend
+
+    search["Backend"] = "invalid-value"
+    assert choices.spotlight_backend() == "auto"
+    with pytest.raises(ValueError, match="spotlight_backend"):
+        choices.validate({"spotlight_backend": "invalid-value"})
+
+
+def test_spotlight_backend_selector_in_settings_and_wizard(repo, sandbox):
+    script = """
+import os
+from pathlib import Path
+from PyQt6.QtWidgets import QApplication
+from installer_ui import _make_installer_bridge
+from material_controls import GlassComboBox
+from wizard_window import InstallerWindow
+
+config = Path(os.environ['XDG_CONFIG_HOME'])
+app = QApplication([])
+
+# 1. Settings mode: live-saves Backend to mactahoelauncherrc
+settings = InstallerWindow(_make_installer_bridge(), mode='settings')
+settings.navigate_settings('spotlight')
+app.processEvents()
+combo = settings.content.findChild(GlassComboBox, 'spotlight-backend')
+assert combo is not None and combo.currentData() == 'auto', combo
+native_idx = combo.findData('native')
+assert native_idx >= 0
+combo.setCurrentIndex(native_idx)
+combo.activated.emit(native_idx)
+app.processEvents()
+rc = (config / 'mactahoelauncherrc').read_text(encoding='utf-8')
+assert 'Backend=native' in rc, rc
+assert settings.choices['spotlight_backend'] == 'native'
+
+# 2. Wizard mode: stores selection in choices without writing config early
+wizard = InstallerWindow(_make_installer_bridge(), mode='wizard')
+wizard.page = 'launcher'
+wizard.render()
+app.processEvents()
+app.processEvents()
+assert wizard.scroll.verticalScrollBar().maximum() == 0
+wcombo = wizard.content.findChild(GlassComboBox, 'spotlight-backend')
+assert wcombo is not None and wcombo.currentData() == 'native'
+vicinae_idx = wcombo.findData('vicinae')
+assert vicinae_idx >= 0
+wcombo.setCurrentIndex(vicinae_idx)
+wcombo.activated.emit(vicinae_idx)
+app.processEvents()
+assert wizard.choices['spotlight_backend'] == 'vicinae'
+assert 'Backend=native' in (config / 'mactahoelauncherrc').read_text(encoding='utf-8')
+wizard.page = 'summary'
+wizard.render()
+app.processEvents()
+assert wizard.scroll.verticalScrollBar().maximum() == 0
+for lang in ('fr', 'es', 'de'):
+    idx = wizard.language.findData(lang)
+    assert idx >= 0, lang
+    wizard.language.setCurrentIndex(idx)
+    app.processEvents()
+    for page in ('launcher', 'summary'):
+        wizard.page = page
+        wizard.render()
+        app.processEvents()
+        app.processEvents()
+        assert wizard.scroll.horizontalScrollBar().maximum() == 0, (lang, page)
+        assert wizard.scroll.verticalScrollBar().maximum() == 0, (lang, page)
+settings.close()
+wizard.close()
+app.processEvents()
+from PyQt6 import sip
+sip.delete(wizard)
+sip.delete(settings)
+sip.delete(app)
+"""
+    env = os.environ | {
+        "QT_QPA_PLATFORM": "offscreen",
+        "MAC_TAHOE_NO_UPDATE_CHECK": "true",
+        "PYTHONPATH": os.pathsep.join((str(repo / "src/scripts"), str(repo / "src/installer"))),
+        "XDG_CONFIG_HOME": str(sandbox / "config"),
+        "XDG_STATE_HOME": str(sandbox / "state"),
+        "HOME": str(sandbox),
+    }
+    (sandbox / "config").mkdir(parents=True, exist_ok=True)
+    result = subprocess.run([sys.executable, "-c", script], env=env, capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
 @pytest.mark.parametrize("edition", ["MacTahoe", "MacGoldenGate"])
 def test_settings_sidebar_tracks_finder_transparency(repo, sandbox, edition):
     script = """

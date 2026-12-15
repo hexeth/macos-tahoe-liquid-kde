@@ -8,6 +8,9 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: hi\nLanguage: hi\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
 
+msgid "AI"
+msgstr "एआई"
+
 msgid "Actions"
 msgstr "कार्रवाई"
 
@@ -38,14 +41,29 @@ msgstr "कैलेंडर"
 msgid "Clear Glass"
 msgstr "पारदर्शी काँच"
 
+msgid "Clipboard"
+msgstr "क्लिपबोर्ड"
+
 msgid "Configure Dock…"
 msgstr "विन्यास Dock…"
+
+msgid "Developer"
+msgstr "डेवलपर"
+
+msgid "Dictation"
+msgstr "श्रुतलेख"
 
 msgid "Display & Monitors"
 msgstr "डिस्प्ले और मॉनिटर"
 
+msgid "Extensions"
+msgstr "एक्सटेंशन"
+
 msgid "Files"
 msgstr "फ़ाइलें"
+
+msgid "Fonts"
+msgstr "फ़ॉन्ट"
 
 msgid "Frosted Glass"
 msgstr "धुँधला काँच"
@@ -59,11 +77,17 @@ msgstr "स्क्रीन पर ताला लगाएँ"
 msgid "Mail"
 msgstr "मेल"
 
+msgid "Media"
+msgstr "मीडिया"
+
 msgid "Music"
 msgstr "संगीत"
 
 msgid "Mute / Unmute Audio"
 msgstr "आवाज़ बंद या चालू करें"
+
+msgid "Native (KDE / Baloo)"
+msgstr "नेटिव (KDE / Baloo)"
 
 msgid "Normal Glass"
 msgstr "सामान्य काँच"
@@ -101,11 +125,17 @@ msgstr "सत्र"
 msgid "Set up a local model in AI Assistance settings."
 msgstr "एआई सहायता की सेटिंग्स में स्थानीय मॉडल सेट करें।"
 
+msgid "Shortcuts"
+msgstr "शॉर्टकट"
+
 msgid "Shut Down"
 msgstr "बंद करें"
 
 msgid "Sleep / Suspend"
 msgstr "स्लीप मोड"
+
+msgid "Snippets"
+msgstr "स्निपेट्स"
 
 msgid "Suggestions"
 msgstr "सुझाव"
@@ -139,3 +169,6 @@ msgstr "वेब"
 
 msgid "Wi-Fi & Network"
 msgstr "वाई-फ़ाई और नेटवर्क"
+
+msgid "Windows"
+msgstr "विंडोज़"

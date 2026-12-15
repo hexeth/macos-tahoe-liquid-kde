@@ -8,6 +8,9 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: ru\nLanguage: ru\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
+msgid "AI"
+msgstr "ИИ"
+
 msgid "Actions"
 msgstr "Действия"
 
@@ -38,14 +41,29 @@ msgstr "Календарь"
 msgid "Clear Glass"
 msgstr "Прозрачное стекло"
 
+msgid "Clipboard"
+msgstr "Буфер обмена"
+
 msgid "Configure Dock…"
 msgstr "Настроить Dock…"
+
+msgid "Developer"
+msgstr "Разработка"
+
+msgid "Dictation"
+msgstr "Диктовка"
 
 msgid "Display & Monitors"
 msgstr "Экраны и мониторы"
 
+msgid "Extensions"
+msgstr "Расширения"
+
 msgid "Files"
 msgstr "Файлы"
+
+msgid "Fonts"
+msgstr "Шрифты"
 
 msgid "Frosted Glass"
 msgstr "Матовое стекло"
@@ -59,11 +77,17 @@ msgstr "Экран блокировки"
 msgid "Mail"
 msgstr "Почта"
 
+msgid "Media"
+msgstr "Мультимедиа"
+
 msgid "Music"
 msgstr "Музыка"
 
 msgid "Mute / Unmute Audio"
 msgstr "Включить или выключить звук"
+
+msgid "Native (KDE / Baloo)"
+msgstr "Встроенный (KDE / Baloo)"
 
 msgid "Normal Glass"
 msgstr "Обычное стекло"
@@ -101,11 +125,17 @@ msgstr "Сеанс"
 msgid "Set up a local model in AI Assistance settings."
 msgstr "Настройте локальную модель в параметрах ИИ-помощника."
 
+msgid "Shortcuts"
+msgstr "Комбинации клавиш"
+
 msgid "Shut Down"
 msgstr "Выключить"
 
 msgid "Sleep / Suspend"
 msgstr "Приостановить работу"
+
+msgid "Snippets"
+msgstr "Фрагменты"
 
 msgid "Suggestions"
 msgstr "Предложения"
@@ -139,3 +169,6 @@ msgstr "Интернет"
 
 msgid "Wi-Fi & Network"
 msgstr "Wi-Fi и сеть"
+
+msgid "Windows"
+msgstr "Окна"

@@ -8,6 +8,9 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: nl\nLanguage: nl\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "AI"
+msgstr "AI"
+
 msgid "Actions"
 msgstr "Acties"
 
@@ -38,14 +41,29 @@ msgstr "Agenda"
 msgid "Clear Glass"
 msgstr "Helder glas"
 
+msgid "Clipboard"
+msgstr "Klembord"
+
 msgid "Configure Dock…"
 msgstr "Configure Dock…"
+
+msgid "Developer"
+msgstr "Ontwikkelaar"
+
+msgid "Dictation"
+msgstr "Dicteren"
 
 msgid "Display & Monitors"
 msgstr "Beeldschermen"
 
+msgid "Extensions"
+msgstr "Extensies"
+
 msgid "Files"
 msgstr "Bestanden"
+
+msgid "Fonts"
+msgstr "Lettertypen"
 
 msgid "Frosted Glass"
 msgstr "Matglas"
@@ -59,11 +77,17 @@ msgstr "Scherm vergrendelen"
 msgid "Mail"
 msgstr "Post"
 
+msgid "Media"
+msgstr "Media"
+
 msgid "Music"
 msgstr "Muziek"
 
 msgid "Mute / Unmute Audio"
 msgstr "Geluid dempen of inschakelen"
+
+msgid "Native (KDE / Baloo)"
+msgstr "Standaard (KDE / Baloo)"
 
 msgid "Normal Glass"
 msgstr "Normaal glas"
@@ -101,11 +125,17 @@ msgstr "Sessie"
 msgid "Set up a local model in AI Assistance settings."
 msgstr "Stel een lokaal model in bij de instellingen voor AI-ondersteuning."
 
+msgid "Shortcuts"
+msgstr "Sneltoetsen"
+
 msgid "Shut Down"
 msgstr "Afsluiten"
 
 msgid "Sleep / Suspend"
 msgstr "Slaapstand"
+
+msgid "Snippets"
+msgstr "Fragmenten"
 
 msgid "Suggestions"
 msgstr "Aanbevelingen"
@@ -139,3 +169,6 @@ msgstr "Web"
 
 msgid "Wi-Fi & Network"
 msgstr "Wifi en netwerk"
+
+msgid "Windows"
+msgstr "Vensters"

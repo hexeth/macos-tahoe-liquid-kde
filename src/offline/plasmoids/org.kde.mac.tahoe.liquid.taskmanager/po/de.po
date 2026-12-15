@@ -8,6 +8,9 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: de\nLanguage: de\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "AI"
+msgstr "KI"
+
 msgid "Actions"
 msgstr "Aktionen"
 
@@ -38,14 +41,29 @@ msgstr "Kalender"
 msgid "Clear Glass"
 msgstr "Klarglas"
 
+msgid "Clipboard"
+msgstr "Zwischenablage"
+
 msgid "Configure Dock…"
 msgstr "Dock einrichten …"
+
+msgid "Developer"
+msgstr "Entwickler"
+
+msgid "Dictation"
+msgstr "Diktieren"
 
 msgid "Display & Monitors"
 msgstr "Bildschirme und Monitore"
 
+msgid "Extensions"
+msgstr "Erweiterungen"
+
 msgid "Files"
 msgstr "Dateien"
+
+msgid "Fonts"
+msgstr "Schriftarten"
 
 msgid "Frosted Glass"
 msgstr "Milchglas"
@@ -59,11 +77,17 @@ msgstr "Bildschirm sperren"
 msgid "Mail"
 msgstr "E-Mail"
 
+msgid "Media"
+msgstr "Medien"
+
 msgid "Music"
 msgstr "Musik"
 
 msgid "Mute / Unmute Audio"
 msgstr "Ton aus- oder einschalten"
+
+msgid "Native (KDE / Baloo)"
+msgstr "Nativ (KDE / Baloo)"
 
 msgid "Normal Glass"
 msgstr "Normales Glas"
@@ -101,11 +125,17 @@ msgstr "Sitzung"
 msgid "Set up a local model in AI Assistance settings."
 msgstr "Richte in den Einstellungen der KI-Assistenz ein lokales Modell ein."
 
+msgid "Shortcuts"
+msgstr "Kurzbefehle"
+
 msgid "Shut Down"
 msgstr "Herunterfahren"
 
 msgid "Sleep / Suspend"
 msgstr "Ruhezustand aktivieren"
+
+msgid "Snippets"
+msgstr "Textbausteine"
 
 msgid "Suggestions"
 msgstr "Vorschläge"
@@ -139,3 +169,6 @@ msgstr "Web"
 
 msgid "Wi-Fi & Network"
 msgstr "WLAN und Netzwerk"
+
+msgid "Windows"
+msgstr "Fenster"
