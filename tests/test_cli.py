@@ -857,6 +857,36 @@ def test_wizard_update_preserves_layout_and_respects_file_manager(
         assert phases.index(("layout", "migrate_status_controls")) < restarts[-1] < phases.index(("layout", "finish_reset"))
 
 
+def test_run_install_body_saves_spotlight_backend(monkeypatch, cli_module, sandbox):
+    import desktop_backup
+    import installer_choices
+    import json
+
+    monkeypatch.setattr(desktop_backup, "_theme_targets", lambda name: [])
+    selected = installer_choices.defaults() | {"spotlight_backend": "vicinae"}
+    monkeypatch.setenv("MTTKDE_WIZARD_OPTIONS", json.dumps(selected))
+    features = installer_choices.features(selected, cli_module.DEFAULT_FEATURES)
+    for name in ("run_preflight", "verify_plasma", "_check_deps", "_prepare_downloads", "_run_builds_or_abort"):
+        monkeypatch.setattr(cli_module, name, lambda *args: True)
+    for name in ("_flush_icon_cache_signal", "verify_config", "_print_done", "_cleanup_build_dirs"):
+        if hasattr(cli_module, name):
+            monkeypatch.setattr(cli_module, name, lambda *args: None)
+    monkeypatch.setattr(cli_module, "step_exists", lambda *args: True)
+    monkeypatch.setattr(cli_module, "errors", [])
+    monkeypatch.setattr(cli_module, "_layout_is_installed", lambda: False)
+    monkeypatch.setattr(cli_module, "run_phase", lambda *args: True)
+
+    saved = []
+    monkeypatch.setattr(installer_choices, "save_liquid_menu_settings", lambda value: True)
+    monkeypatch.setattr(installer_choices, "save_dock_recents", lambda value: True)
+    monkeypatch.setattr(installer_choices, "save_widget_dimming", lambda value: True)
+    monkeypatch.setattr(installer_choices, "save_spotlight", lambda value: True)
+    monkeypatch.setattr(installer_choices, "save_spotlight_backend", lambda value: saved.append(value) or True)
+
+    assert cli_module._run_install_body(features) == 0
+    assert saved == ["vicinae"]
+
+
 @pytest.mark.parametrize("file_manager", ["dolphin", "keep"])
 def test_skip_nautilus_excludes_its_package_dependencies(
         monkeypatch, cli_module, _deps_env, file_manager):

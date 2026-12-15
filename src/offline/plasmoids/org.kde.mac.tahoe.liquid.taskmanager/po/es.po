@@ -8,6 +8,9 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: es\nLanguage: es\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "AI"
+msgstr "IA"
+
 msgid "Actions"
 msgstr "Acciones"
 
@@ -38,14 +41,29 @@ msgstr "Calendario"
 msgid "Clear Glass"
 msgstr "Cristal transparente"
 
+msgid "Clipboard"
+msgstr "Portapapeles"
+
 msgid "Configure Dock…"
 msgstr "Configurar Dock…"
+
+msgid "Developer"
+msgstr "Desarrollador"
+
+msgid "Dictation"
+msgstr "Dictado"
 
 msgid "Display & Monitors"
 msgstr "Pantallas y monitores"
 
+msgid "Extensions"
+msgstr "Extensiones"
+
 msgid "Files"
 msgstr "Archivos"
+
+msgid "Fonts"
+msgstr "Fuentes"
 
 msgid "Frosted Glass"
 msgstr "Cristal esmerilado"
@@ -59,11 +77,17 @@ msgstr "Bloquear pantalla"
 msgid "Mail"
 msgstr "Correo"
 
+msgid "Media"
+msgstr "Multimedia"
+
 msgid "Music"
 msgstr "Música"
 
 msgid "Mute / Unmute Audio"
 msgstr "Silenciar o activar el sonido"
+
+msgid "Native (KDE / Baloo)"
+msgstr "Nativo (KDE / Baloo)"
 
 msgid "Normal Glass"
 msgstr "Cristal normal"
@@ -101,11 +125,17 @@ msgstr "Sesión"
 msgid "Set up a local model in AI Assistance settings."
 msgstr "Configura un modelo local en los ajustes de asistencia con IA."
 
+msgid "Shortcuts"
+msgstr "Atajos"
+
 msgid "Shut Down"
 msgstr "Apagar"
 
 msgid "Sleep / Suspend"
 msgstr "Suspender"
+
+msgid "Snippets"
+msgstr "Fragmentos"
 
 msgid "Suggestions"
 msgstr "Sugerencias"
@@ -139,3 +169,6 @@ msgstr "Web"
 
 msgid "Wi-Fi & Network"
 msgstr "Wi-Fi y redes"
+
+msgid "Windows"
+msgstr "Ventanas"

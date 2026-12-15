@@ -2023,5 +2023,15 @@
   "%1 remaining": "Осталось %1",
   "Not charging": "Не заряжается",
   "Not charging · %1": "Не заряжается · %1",
-  "Energy Information…": "Сведения об энергопотреблении…"
+  "Energy Information…": "Сведения об энергопотреблении…",
+  "Search backend": "Поисковый движок",
+  "Native (KDE / Baloo)": "Встроенный (KDE / Baloo)",
+  "Automatic uses Vicinae when running and falls back to KDE / Baloo.": "Автоматический режим использует Vicinae, если он запущен, иначе KDE / Baloo.",
+  "AI": "ИИ",
+  "Developer": "Разработка",
+  "Dictation": "Диктовка",
+  "Extensions": "Расширения",
+  "Media": "Мультимедиа",
+  "Shortcuts": "Комбинации клавиш",
+  "Snippets": "Фрагменты"
 }

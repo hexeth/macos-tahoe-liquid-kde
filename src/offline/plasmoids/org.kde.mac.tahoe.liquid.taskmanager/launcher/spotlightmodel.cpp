@@ -6,25 +6,23 @@
 
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "spotlightmodel.h"
-#include <KIO/ApplicationLauncherJob>
+#include "spotlightbackend.h"
 #include <KLocalizedString>
 #include <KRecentDocument>
-#include <KService>
-#include <KServiceAction>
 #include <QClipboard>
 #include <QDesktopServices>
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QMimeDatabase>
 #include <QNetworkProxy>
 #include <QNetworkReply>
 #include <QNetworkRequest>
-#include <QSet>
-#include <QGuiApplication>
-#include <QMimeDatabase>
 #include <QProcess>
+#include <QSet>
 #include <QStandardPaths>
 #include <QUrlQuery>
 #include <QtConcurrentRun>
@@ -49,14 +47,6 @@ QString group(SpotlightModel::Kind kind)
     case SpotlightModel::Web: return i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Web");
     }
     return {};
-}
-
-int match(const QString &title, const QString &query)
-{
-    if (query.isEmpty()) return 1;
-    if (title.compare(query, Qt::CaseInsensitive) == 0) return 4;
-    if (title.startsWith(query, Qt::CaseInsensitive)) return 3;
-    return title.contains(query, Qt::CaseInsensitive) ? 2 : 0;
 }
 
 // Keep parser state in bounded stacks. Search evaluates intermediate keystrokes,
@@ -175,27 +165,38 @@ QString calculate(QString text)
     return values.size() == 1 && std::isfinite(values.first()) ? QString::number(values.first(), 'g', 12) : QString();
 }
 
-void addFiles(QList<Result> &out, const QString &query)
+int kindOrder(SpotlightModel::Kind kind)
 {
-    QList<QUrl> urls;
+    switch (kind) {
+    case SpotlightModel::Calculator: return 0;
+    case SpotlightModel::Command: return 1;
+    case SpotlightModel::Application: return 2;
+    case SpotlightModel::SystemAction: return 3;
+    case SpotlightModel::DesktopAction: return 4;
+    case SpotlightModel::File: return 5;
+    case SpotlightModel::Web: return 6;
+    }
+    return 7;
+}
+
+void addFiles(QList<Result> &out, const QString &query, const std::shared_ptr<SpotlightBackend> &primary, int maxFiles)
+{
+    QSet<QUrl> seen;
     if (query.size() >= 2) {
-        const auto program = QStandardPaths::findExecutable(u"baloosearch6"_s);
-        if (!program.isEmpty()) {
-            QProcess proc;
-            proc.start(program, {u"--limit"_s, u"30"_s, u"--"_s, query});
-            if (proc.waitForFinished(450)) {
-                for (const auto &line : proc.readAllStandardOutput().split('\n')) {
-                    const QString path = QFile::decodeName(line);
-                    if (path.startsWith(u'/')) urls << QUrl::fromLocalFile(path);
-                }
-            } else {
-                proc.kill();
-                proc.waitForFinished();
-            }
+        QList<Result> indexed = primary ? primary->searchFiles(query, 30) : QList<Result>{};
+        if (indexed.isEmpty() && (!primary || primary->id() != u"native"_s)) {
+            if (const auto native = SpotlightBackendRegistry::instance().backendById(u"native"_s))
+                indexed = native->searchFiles(query, 30);
+        }
+        for (const auto &item : std::as_const(indexed)) {
+            if (seen.size() >= maxFiles) break;
+            if (!item.url.isLocalFile() || seen.contains(item.url)) continue;
+            seen.insert(item.url);
+            out.append(item);
         }
     }
-    const auto indexedCount = urls.size();
-    urls.append(KRecentDocument::recentUrls());
+
+    QList<QUrl> fallbackUrls = KRecentDocument::recentUrls();
     // Some desktops only record recently opened documents for cooperating apps.
     // Browse the visible XDG folders as a fallback, without walking the home tree.
     {
@@ -207,99 +208,64 @@ void addFiles(QList<Result> &out, const QString &query)
             QDirIterator it(dir, QDir::Files | QDir::Readable | QDir::NoSymLinks);
             while (it.hasNext()) {
                 it.next();
-                if (match(it.fileName(), query)) recent.append(it.fileInfo());
+                if (SpotlightMatch::score(it.fileName(), query)) recent.append(it.fileInfo());
             }
         }
         std::stable_sort(recent.begin(), recent.end(), [](const auto &a, const auto &b) { return a.lastModified() > b.lastModified(); });
-        for (const auto &info : std::as_const(recent)) urls.append(QUrl::fromLocalFile(info.absoluteFilePath()));
+        for (const auto &info : std::as_const(recent)) fallbackUrls.append(QUrl::fromLocalFile(info.absoluteFilePath()));
     }
-    QSet<QUrl> seen;
     QMimeDatabase types;
-    for (qsizetype i = 0; i < urls.size() && seen.size() < 40; ++i) {
-        const auto &url = urls.at(i);
+    for (const auto &url : std::as_const(fallbackUrls)) {
+        if (seen.size() >= maxFiles) break;
         if (!url.isLocalFile() || seen.contains(url)) continue;
         QFileInfo info(url.toLocalFile());
-        int rank = match(info.fileName(), query);
-        if ((!rank && i >= indexedCount) || !info.exists()) continue;
+        const int rank = SpotlightMatch::score(info.fileName(), query);
+        if (!rank || !info.exists()) continue;
         seen.insert(url);
+        const QString icon = info.isDir()
+            ? u"folder"_s
+            : types.mimeTypeForFile(info, QMimeDatabase::MatchExtension).iconName();
         out << Result{SpotlightModel::File, info.fileName(), info.absolutePath(),
-                      types.mimeTypeForFile(info, QMimeDatabase::MatchExtension).iconName(), {}, url, {}, rank};
+                      icon, {}, url, {}, rank, u"native"_s};
     }
 }
 
-// All built-in system actions are listed in the Actions browser. Only installed
-// utilities appear. Process arguments stay separate from the search text.
-struct SystemAction {
-    QString title, section, icon, program;
-    QStringList arguments;
-};
-QList<SystemAction> systemActions()
+SpotlightModel::SearchBatch collect(const QString &query, SpotlightModel::Scope scope)
 {
-    const auto settings = QDir::home().filePath(u".local/bin/mac-tahoe-settings"_s);
-    return {
-        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Frosted Glass"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Appearance"), u"preferences-desktop-theme"_s, settings, {u"--view-material"_s, u"frosted"_s}},
-        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Clear Glass"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Appearance"), u"preferences-desktop-theme"_s, settings, {u"--view-material"_s, u"water"_s}},
-        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Normal Glass"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Appearance"), u"preferences-desktop-theme"_s, settings, {u"--view-material"_s, u"normal"_s}},
-        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Reduce Transparency"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Appearance"), u"preferences-desktop-theme"_s, settings, {u"--reduce-transparency"_s, u"on"_s}},
-        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Restore Transparency"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Appearance"), u"preferences-desktop-theme"_s, settings, {u"--reduce-transparency"_s, u"off"_s}},
-        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "System Settings"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Suggestions"), u"preferences-system"_s, u"systemsettings"_s, {}},
-        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Take Screenshot"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Suggestions"), u"spectacle"_s, u"spectacle"_s, {}},
-        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Open Terminal"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Suggestions"), u"utilities-terminal"_s, u"konsole"_s, {}},
-        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Open Files"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Suggestions"), u"system-file-manager"_s, u"xdg-open"_s, {QDir::homePath()}},
-        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "System Monitor"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Suggestions"), u"utilities-system-monitor"_s, u"plasma-systemmonitor"_s, {}},
-        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Wi-Fi & Network"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "System"), u"network-wireless"_s, u"kcmshell6"_s, {u"kcm_networkmanagement"_s}},
-        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Bluetooth"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "System"), u"preferences-system-bluetooth"_s, u"kcmshell6"_s, {u"kcm_bluetooth"_s}},
-        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Display & Monitors"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "System"), u"preferences-desktop-display"_s, u"kcmshell6"_s, {u"kcm_kscreen"_s}},
-        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Audio & Volume"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "System"), u"audio-volume-high"_s, u"kcmshell6"_s, {u"kcm_pulseaudio"_s}},
-        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Mute / Unmute Audio"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "System"), u"audio-volume-muted"_s, u"pactl"_s, {u"set-sink-mute"_s, u"@DEFAULT_SINK@"_s, u"toggle"_s}},
-        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Lock Screen"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Session"), u"system-lock-screen"_s, u"loginctl"_s, {u"lock-session"_s}},
-        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Sleep / Suspend"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Session"), u"system-suspend"_s, u"qdbus6"_s, {u"org.kde.Solid.PowerManagement"_s, u"/org/kde/Solid/PowerManagement/Actions/SuspendSession"_s, u"org.kde.Solid.PowerManagement.Actions.SuspendSession.suspendToRam"_s}},
-        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Restart Computer"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Session"), u"system-reboot"_s, u"qdbus6"_s, {u"org.kde.LogoutPrompt"_s, u"/LogoutPrompt"_s, u"org.kde.LogoutPrompt.promptReboot"_s}},
-        {i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Shut Down"), i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Session"), u"system-shutdown"_s, u"qdbus6"_s, {u"org.kde.LogoutPrompt"_s, u"/LogoutPrompt"_s, u"org.kde.LogoutPrompt.promptShutDown"_s}}
-    };
-}
+    auto &registry = SpotlightBackendRegistry::instance();
+    const auto primary = registry.activeBackend();
+    const QString backendId = primary ? primary->id() : u"native"_s;
 
-QList<Result> collect(const QString &query, SpotlightModel::Scope scope)
-{
     QList<Result> rows;
     if (scope == SpotlightModel::Everywhere && query.startsWith(u'>')) {
         const auto command = query.mid(1).trimmed();
         if (!command.isEmpty()) rows << Result{SpotlightModel::Command, command, group(SpotlightModel::Command), u"utilities-terminal"_s, command, {}, {}};
-        return rows;
+        return {std::move(rows), backendId};
     }
     if (scope == SpotlightModel::Everywhere) {
         const auto answer = calculate(query);
         if (!answer.isEmpty()) rows << Result{SpotlightModel::Calculator, answer, query, u"accessories-calculator"_s, answer, {}, {}};
     }
-    if (scope == SpotlightModel::Everywhere || scope == SpotlightModel::Actions) {
-        const auto actions = systemActions();
-        for (int i = 0; i < actions.size(); ++i) {
-            const auto &a = actions.at(i);
-            const int rank = match(a.title, query);
-            if (rank && !QStandardPaths::findExecutable(a.program).isEmpty())
-                rows << Result{SpotlightModel::SystemAction, a.title, a.section, a.icon, QString::number(i), {}, {}, rank};
-        }
-    }
     if (scope != SpotlightModel::Files) {
-        for (const auto &app : KService::allServices()) {
-            if (!app->isApplication() || app->noDisplay()) continue;
-            if (scope != SpotlightModel::Actions) {
-                int rank = match(app->name(), query);
-                if (!rank && QString(app->genericName() + u' ' + app->keywords().join(u' ')).contains(query, Qt::CaseInsensitive)) rank = 1;
-                if (rank) rows << Result{SpotlightModel::Application, app->name(), app->genericName(), app->icon(), app->storageId(),
-                                         QUrl::fromLocalFile(app->entryPath()), {}, rank};
-            }
-            if (scope != SpotlightModel::Applications) {
-                for (const auto &action : app->actions()) {
-                    const auto rank = match(action.text(), query);
-                    if (!action.noDisplay() && rank)
-                        rows << Result{SpotlightModel::DesktopAction, action.text(), app->name(),
-                                       action.icon().isEmpty() ? app->icon() : action.icon(), app->storageId(), {}, action.name(), rank};
+        QSet<QString> seenApps;
+        QSet<QString> seenActions;
+        for (const auto &backend : registry.activeItemBackends()) {
+            const auto items = backend->searchItems(query, scope);
+            for (const auto &item : items) {
+                const QString key = item.name.trimmed().toLower();
+                if (item.kind == SpotlightModel::Application) {
+                    if (seenApps.contains(key)) continue;
+                    seenApps.insert(key);
+                } else if (item.kind == SpotlightModel::SystemAction || item.kind == SpotlightModel::DesktopAction) {
+                    if (seenActions.contains(key)) continue;
+                    seenActions.insert(key);
                 }
+                rows.append(item);
             }
         }
     }
-    if (scope == SpotlightModel::Everywhere || scope == SpotlightModel::Files) addFiles(rows, query);
+    if (scope == SpotlightModel::Everywhere || scope == SpotlightModel::Files)
+        addFiles(rows, query, primary, scope == SpotlightModel::Everywhere ? 20 : 40);
     std::stable_sort(rows.begin(), rows.end(), [&](const Result &a, const Result &b) {
         if (a.kind == SpotlightModel::Calculator || b.kind == SpotlightModel::Calculator) return a.kind != b.kind && a.kind == SpotlightModel::Calculator;
         if (scope == SpotlightModel::Actions && query.isEmpty() && a.description != b.description) {
@@ -309,7 +275,9 @@ QList<Result> collect(const QString &query, SpotlightModel::Scope scope)
         if (scope == SpotlightModel::Actions && query.isEmpty() && a.description != b.description)
             return QString::localeAwareCompare(a.description, b.description) < 0;
         if (a.rank != b.rank) return a.rank > b.rank;
-        if (a.kind != b.kind) return a.kind < b.kind;
+        const int aOrder = kindOrder(a.kind);
+        const int bOrder = kindOrder(b.kind);
+        if (aOrder != bOrder) return aOrder < bOrder;
         if (query.isEmpty() && a.kind == SpotlightModel::File) return false;
         return QString::localeAwareCompare(a.name, b.name) < 0;
     });
@@ -325,7 +293,7 @@ QList<Result> collect(const QString &query, SpotlightModel::Scope scope)
         }
         rows << Result{SpotlightModel::Web, link ? query : i18nd("plasma_applet_org.kde.mac.tahoe.liquid.taskmanager", "Search the web for %1", query), {}, u"internet-web-browser"_s, {}, url, {}};
     }
-    return rows;
+    return {std::move(rows), backendId};
 }
 }
 
@@ -446,9 +414,10 @@ void SpotlightModel::startSearch()
     m_runningRevision = m_revision;
     m_worker.setFuture(QtConcurrent::run(collect, m_text, m_scope));
 }
-void SpotlightModel::replace(QList<Result> rows)
+void SpotlightModel::replace(SearchBatch batch)
 {
-    m_unfiltered = std::move(rows);
+    m_unfiltered = std::move(batch.results);
+    if (!batch.backendId.isEmpty()) m_activeBackend = std::move(batch.backendId);
     m_filters.clear();
     for (const auto &result : std::as_const(m_unfiltered)) {
         const auto category = filterFor(result);
@@ -456,6 +425,10 @@ void SpotlightModel::replace(QList<Result> rows)
     }
     if (!m_searchPending && !m_filters.contains(m_filter)) m_filter.clear();
     applyFilter();
+}
+QStringList SpotlightModel::availableBackends() const
+{
+    return SpotlightBackendRegistry::instance().availableBackends();
 }
 QVariantList SpotlightModel::suggestedFiles() const
 {
@@ -525,7 +498,7 @@ QVariant SpotlightModel::data(const QModelIndex &index, int role) const
     case ApplicationIcon: return r.kind == Application || r.kind == DesktopAction;
     case IsFile: return r.kind == File;
     case Group: return group(r.kind);
-    case FavoriteId: return r.kind == Application ? QVariant(r.id) : QVariant();
+    case FavoriteId: return r.kind == Application && (r.backend.isEmpty() || r.backend == u"native"_s) ? QVariant(r.id) : QVariant();
     }
     return {};
 }
@@ -538,23 +511,14 @@ bool SpotlightModel::activate(int row)
     if (row < 0 || row >= m_results.size()) return false;
     const auto &r = m_results[row];
     if (r.kind == Calculator) { QGuiApplication::clipboard()->setText(r.name); return true; }
-    if (r.kind == File || r.kind == Web) return QDesktopServices::openUrl(r.url);
-    if (r.kind == SystemAction) {
-        const auto actions = systemActions();
-        const auto &a = actions.at(r.id.toInt());
-        return QProcess::startDetached(a.program, a.arguments);
-    }
+    if (r.kind == Web) return QDesktopServices::openUrl(r.url);
     if (r.kind == Command) {
         auto args = QProcess::splitCommand(r.id);
         if (args.isEmpty()) return false;
         const auto program = args.takeFirst();
         return QProcess::startDetached(program, args);
     }
-    const auto app = KService::serviceByStorageId(r.id);
-    if (!app) return false;
-    if (r.kind == Application) { (new KIO::ApplicationLauncherJob(app))->start(); return true; }
-    for (const auto &action : app->actions()) {
-        if (action.name() == r.action) { (new KIO::ApplicationLauncherJob(action))->start(); return true; }
-    }
-    return false;
+    const QString backendId = r.backend.isEmpty() ? u"native"_s : r.backend;
+    const auto backend = SpotlightBackendRegistry::instance().backendById(backendId);
+    return backend ? backend->activate(r) : false;
 }

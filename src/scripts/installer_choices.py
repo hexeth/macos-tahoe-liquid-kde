@@ -37,6 +37,7 @@ ENUMS = {
     "color": tuple(COLORS),
     "wallpaper": (*WALLPAPERS, "keep", "custom"),
     "launcher": ("tahoe", "keep"),
+    "spotlight_backend": ("auto", "vicinae", "native"),
     "files": ("nautilus", "dolphin", "keep"),
     "shadows": ("none", "soft", "medium", "hard"),
     "window_controls": ("flat", "glassy"),
@@ -138,10 +139,26 @@ def save_spotlight(enabled: bool) -> bool:
     return save_smart_search(enabled)
 
 
+def spotlight_backend() -> str:
+    search = _appearance_kconfig("mactahoelauncherrc").get("Search", {})
+    value = search.get("Backend", "auto").strip().lower()
+    return value if value in ENUMS["spotlight_backend"] else "auto"
+
+
+def save_spotlight_backend(backend: str) -> bool:
+    if backend not in ENUMS["spotlight_backend"]:
+        return False
+    if backend == "auto" and "Backend" not in _appearance_kconfig("mactahoelauncherrc").get("Search", {}):
+        return True
+    from utils import kw_write
+    return kw_write("--file", "mactahoelauncherrc", "--group", "Search", "--key",
+                    "Backend", backend)
+
+
 def defaults() -> dict:
     edition = "golden" if edition_name() == "MacGoldenGate" else "tahoe"
     return dict(
-        finder_opaque=True, material_blend={}, always_show_spotlight=always_show_spotlight(), appearance="auto", appearance_explicit=True, icons="regular", icon_appearance="auto", color="blue", wallpaper=edition,
+        finder_opaque=True, material_blend={}, always_show_spotlight=always_show_spotlight(), spotlight_backend=spotlight_backend(), appearance="auto", appearance_explicit=True, icons="regular", icon_appearance="auto", color="blue", wallpaper=edition,
         wallpaper_explicit=True, wallpaper_path="", launcher="tahoe", panel=True, dock=True, reset_layout=True,
         backdrop_blur_mix=True, acrylic_glass=True, rounded_corners=True, shadows="medium", fonts=True, firefox=True,
         window_controls="glassy" if edition == "golden" else "flat", button_position="left",
@@ -214,6 +231,7 @@ def installed_choices() -> dict | None:
                     stored["liquid_menu_settings"] = liquid_menu_settings()
                     stored["widget_dimming"] = widget_dimming()
                     stored["always_show_spotlight"] = always_show_spotlight()
+                    stored["spotlight_backend"] = spotlight_backend()
                     from material_templates import live_blend
                     options = validate(stored)
                     options["material_blend"] = live_blend(options)

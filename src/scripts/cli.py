@@ -1444,7 +1444,7 @@ def _run_install_steps(feat: dict[str, object]) -> int:
         note(tr('--no-apply-theme: files installed but Plasma left untouched. Re-run with --apply-theme to switch over.'))
 
     if not errors and selected():
-        from installer_choices import save_dock_recents, save_liquid_menu_settings, save_spotlight, save_widget_dimming
+        from installer_choices import save_dock_recents, save_liquid_menu_settings, save_spotlight, save_spotlight_backend, save_widget_dimming
         if not save_liquid_menu_settings(selected()["liquid_menu_settings"]):
             fail(tr("Save failed"))
         if selected()["dock"] and not save_dock_recents(selected()["dock_show_recents"]):
@@ -1452,6 +1452,8 @@ def _run_install_steps(feat: dict[str, object]) -> int:
         if not save_widget_dimming(selected()["widget_dimming"]):
             fail(tr("Save failed"))
         if not save_spotlight(selected()["always_show_spotlight"]):
+            fail(tr("Could not save the Spotlight search preference."))
+        if not save_spotlight_backend(selected()["spotlight_backend"]):
             fail(tr("Could not save the Spotlight search preference."))
     return 1 if errors else 0
 

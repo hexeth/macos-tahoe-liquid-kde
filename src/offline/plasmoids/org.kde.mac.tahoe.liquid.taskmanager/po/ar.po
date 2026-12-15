@@ -8,6 +8,9 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: ar\nLanguage: ar\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);\n"
 
+msgid "AI"
+msgstr "الذكاء الاصطناعي"
+
 msgid "Actions"
 msgstr "إجراءات"
 
@@ -38,14 +41,29 @@ msgstr "التقويم"
 msgid "Clear Glass"
 msgstr "زجاج شفاف"
 
+msgid "Clipboard"
+msgstr "الحافظة"
+
 msgid "Configure Dock…"
 msgstr "التشغيل Dock…"
+
+msgid "Developer"
+msgstr "المطور"
+
+msgid "Dictation"
+msgstr "الإملاء"
 
 msgid "Display & Monitors"
 msgstr "الشاشات وأجهزة العرض"
 
+msgid "Extensions"
+msgstr "الإضافات"
+
 msgid "Files"
 msgstr "الملفات"
+
+msgid "Fonts"
+msgstr "الخطوط"
 
 msgid "Frosted Glass"
 msgstr "زجاج مصنفر"
@@ -59,11 +77,17 @@ msgstr "اقفل الشّاشة"
 msgid "Mail"
 msgstr "البريد"
 
+msgid "Media"
+msgstr "الوسائط"
+
 msgid "Music"
 msgstr "الموسيقى"
 
 msgid "Mute / Unmute Audio"
 msgstr "كتم الصوت أو إلغاء كتمه"
+
+msgid "Native (KDE / Baloo)"
+msgstr "أصلي (KDE / Baloo)"
 
 msgid "Normal Glass"
 msgstr "زجاج عادي"
@@ -101,11 +125,17 @@ msgstr "الجلسة"
 msgid "Set up a local model in AI Assistance settings."
 msgstr "اضبط نموذجًا محليًا في إعدادات مساعد الذكاء الاصطناعي."
 
+msgid "Shortcuts"
+msgstr "الاختصارات"
+
 msgid "Shut Down"
 msgstr "إيقاف التشغيل"
 
 msgid "Sleep / Suspend"
 msgstr "تعليق"
+
+msgid "Snippets"
+msgstr "المقتطفات"
 
 msgid "Suggestions"
 msgstr "اقتراحات"
@@ -139,3 +169,6 @@ msgstr "الويب"
 
 msgid "Wi-Fi & Network"
 msgstr "واي فاي والشبكة"
+
+msgid "Windows"
+msgstr "النوافذ"

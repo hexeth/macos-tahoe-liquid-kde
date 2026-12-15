@@ -45,6 +45,7 @@ def widget_messages(widget: Path) -> dict[tuple[str | None, str], str | None]:
     sources = [*widget.rglob("*.qml"), *widget.rglob("*.js"), *widget.glob("*.cpp")]
     if widget.name.endswith("taskmanager"):
         sources.append(widget / "launcher/spotlightmodel.cpp")
+        sources.append(widget / "launcher/spotlightbackend.cpp")
     for path in sorted(sources):
         # The Dock's native backend uses KDE's complete taskmanager domain.
         if path.suffix == ".cpp" and widget.name.endswith("taskmanager") and path.parent == widget:

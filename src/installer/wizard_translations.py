@@ -479,7 +479,10 @@ Startup & Display|Arranque y pantalla|启动与显示|Inicialização e tela|Sta
 Dock and menu bar|Dock y barra de menús|程序坞与菜单栏|Dock e barra de menus|Dock und Menüleiste
 Applying appearance…|Aplicando apariencia…|正在应用外观…|Aplicando aparência…|Erscheinungsbild wird angewendet …
 Install the theme to change the desktop appearance.|Instala el tema para cambiar la apariencia del escritorio.|请先安装主题以更改桌面外观。|Instale o tema para alterar a aparência da área de trabalho.|Installiere das Design, um das Erscheinungsbild zu ändern.
-Could not apply the appearance. Try again.|No se pudo aplicar la apariencia. Inténtalo de nuevo.|无法应用外观。请重试。|Não foi possível aplicar a aparência. Tente novamente.|Erscheinungsbild konnte nicht angewendet werden. Versuche es erneut.'''
+Could not apply the appearance. Try again.|No se pudo aplicar la apariencia. Inténtalo de nuevo.|无法应用外观。请重试。|Não foi possível aplicar a aparência. Tente novamente.|Erscheinungsbild konnte nicht angewendet werden. Versuche es erneut.
+Search backend|Motor de búsqueda|搜索后端|Mecanismo de busca|Such-Backend
+Native (KDE / Baloo)|Nativo (KDE / Baloo)|原生（KDE / Baloo）|Nativo (KDE / Baloo)|Nativ (KDE / Baloo)
+Automatic uses Vicinae when running and falls back to KDE / Baloo.|Automático usa Vicinae si está en ejecución y recurre a KDE / Baloo.|自动模式在 Vicinae 运行时使用它，否则回退到 KDE / Baloo。|Automático usa o Vicinae quando está em execução e recorre ao KDE / Baloo.|Automatisch nutzt Vicinae, wenn aktiv, und fällt sonst auf KDE / Baloo zurück.'''
 
 CATALOGS = {code: {} for code in ('es', 'zh_CN', 'pt_BR', 'de')}
 for row in _ROWS.splitlines():

@@ -8,6 +8,9 @@
 msgid ""
 msgstr "Project-Id-Version: MacTahoe Liquid KDE\nPO-Revision-Date: 2026-10-22 00:00-0600\nLast-Translator: MacTahoe Liquid KDE contributors\nLanguage-Team: it\nLanguage: it\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "AI"
+msgstr "IA"
+
 msgid "Actions"
 msgstr "Azioni"
 
@@ -38,14 +41,29 @@ msgstr "Calendario"
 msgid "Clear Glass"
 msgstr "Vetro trasparente"
 
+msgid "Clipboard"
+msgstr "Appunti"
+
 msgid "Configure Dock…"
 msgstr "Configura il Dock…"
+
+msgid "Developer"
+msgstr "Sviluppatore"
+
+msgid "Dictation"
+msgstr "Dettatura"
 
 msgid "Display & Monitors"
 msgstr "Schermi e monitor"
 
+msgid "Extensions"
+msgstr "Estensioni"
+
 msgid "Files"
 msgstr "File"
+
+msgid "Fonts"
+msgstr "Caratteri"
 
 msgid "Frosted Glass"
 msgstr "Vetro satinato"
@@ -59,11 +77,17 @@ msgstr "Blocca schermo"
 msgid "Mail"
 msgstr "Posta"
 
+msgid "Media"
+msgstr "Contenuti multimediali"
+
 msgid "Music"
 msgstr "Musica"
 
 msgid "Mute / Unmute Audio"
 msgstr "Disattiva o riattiva l’audio"
+
+msgid "Native (KDE / Baloo)"
+msgstr "Nativo (KDE / Baloo)"
 
 msgid "Normal Glass"
 msgstr "Vetro normale"
@@ -101,11 +125,17 @@ msgstr "Sessione"
 msgid "Set up a local model in AI Assistance settings."
 msgstr "Configura un modello locale nelle impostazioni dell’assistenza IA."
 
+msgid "Shortcuts"
+msgstr "Scorciatoie"
+
 msgid "Shut Down"
 msgstr "Spegni"
 
 msgid "Sleep / Suspend"
 msgstr "Sospendi"
+
+msgid "Snippets"
+msgstr "Frammenti"
 
 msgid "Suggestions"
 msgstr "Suggerimenti"
@@ -139,3 +169,6 @@ msgstr "Web"
 
 msgid "Wi-Fi & Network"
 msgstr "Wi-Fi e rete"
+
+msgid "Windows"
+msgstr "Finestre"

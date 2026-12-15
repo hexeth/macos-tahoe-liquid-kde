@@ -2023,5 +2023,15 @@
   "%1 remaining": "%1 शेष",
   "Not charging": "चार्ज नहीं हो रही",
   "Not charging · %1": "चार्ज नहीं हो रही · %1",
-  "Energy Information…": "ऊर्जा जानकारी…"
+  "Energy Information…": "ऊर्जा जानकारी…",
+  "Search backend": "खोज बैकएंड",
+  "Native (KDE / Baloo)": "नेटिव (KDE / Baloo)",
+  "Automatic uses Vicinae when running and falls back to KDE / Baloo.": "स्वचालित विकल्प Vicinae चालू होने पर उसका उपयोग करता है और न होने पर KDE / Baloo पर लौटता है।",
+  "AI": "एआई",
+  "Developer": "डेवलपर",
+  "Dictation": "श्रुतलेख",
+  "Extensions": "एक्सटेंशन",
+  "Media": "मीडिया",
+  "Shortcuts": "शॉर्टकट",
+  "Snippets": "स्निपेट्स"
 }

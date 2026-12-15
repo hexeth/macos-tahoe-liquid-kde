@@ -2023,5 +2023,15 @@
   "%1 remaining": "%1 남음",
   "Not charging": "충전 안 됨",
   "Not charging · %1": "충전 안 됨 · %1",
-  "Energy Information…": "에너지 정보…"
+  "Energy Information…": "에너지 정보…",
+  "Search backend": "검색 백엔드",
+  "Native (KDE / Baloo)": "기본 (KDE / Baloo)",
+  "Automatic uses Vicinae when running and falls back to KDE / Baloo.": "자동 모드는 Vicinae가 실행 중일 때 사용하고, 그렇지 않으면 KDE / Baloo로 대체합니다.",
+  "AI": "AI",
+  "Developer": "개발자",
+  "Dictation": "받아쓰기",
+  "Extensions": "확장 기능",
+  "Media": "미디어",
+  "Shortcuts": "단축키",
+  "Snippets": "스니펫"
 }

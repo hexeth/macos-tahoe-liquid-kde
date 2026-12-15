@@ -28,6 +28,8 @@ class SpotlightModel : public QAbstractListModel
     Q_PROPERTY(bool asking READ asking NOTIFY answerChanged)
     Q_PROPERTY(QString answer READ answer NOTIFY answerChanged)
     Q_PROPERTY(QString answerError READ answerError NOTIFY answerChanged)
+    Q_PROPERTY(QString activeBackend READ activeBackend NOTIFY resultsChanged)
+    Q_PROPERTY(QStringList availableBackends READ availableBackends CONSTANT)
 public:
     enum Scope { Everywhere, Applications, Files, Actions };
     Q_ENUM(Scope)
@@ -38,6 +40,11 @@ public:
         QUrl url;
         QString action;
         int rank = 0;
+        QString backend{};
+    };
+    struct SearchBatch {
+        QList<Result> results;
+        QString backendId;
     };
 
     explicit SpotlightModel(QObject *parent = nullptr);
@@ -58,6 +65,8 @@ public:
     bool searchPending() const { return m_searchPending; }
     bool webOnly() const { return m_results.size() == 1 && m_results.first().kind == Web; }
     QString calculation() const;
+    QString activeBackend() const { return m_activeBackend; }
+    QStringList availableBackends() const;
     void setSelectedFilter(const QString &filter);
 Q_SIGNALS:
     void resultsChanged();
@@ -65,15 +74,16 @@ Q_SIGNALS:
 
 private:
     void startSearch();
-    void replace(QList<Result> results);
+    void replace(SearchBatch batch);
     void applyFilter();
     QString filterFor(const Result &result) const;
     QList<Result> m_results, m_unfiltered;
     QStringList m_filters;
     QString m_filter;
+    QString m_activeBackend;
     bool m_busy = false;
     bool m_searchPending = false;
-    QFutureWatcher<QList<Result>> m_worker;
+    QFutureWatcher<SearchBatch> m_worker;
     QTimer m_debounce;
     quint64 m_revision = 0, m_runningRevision = 0;
     QString m_text;
